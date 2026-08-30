@@ -1,0 +1,558 @@
+<!DOCTYPE>
+<html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AVI — Accrual Value Indicator</title>
+<style>
+/* ═══════════════════════════════════════════════════════
+   THEME DEFINITIONS
+═══════════════════════════════════════════════════════ */
+:root {
+  --font: 'Segoe UI', Arial, sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 24px;
+  --transition: 0.25s ease;
+}
+[data-theme="tomasc-dark"] {
+  --bg:#1A1A2E; --surface:#16213E; --card:#0F3460;
+  --accent:#E87722; --accent2:#E94560;
+  --text:#E0E0E0; --muted:#A0AEC0;
+  --green:#48BB78; --yellow:#ECC94B; --blue:#63B3ED;
+  --purple:#9F7AEA; --teal:#4FD1C5;
+  --border:#ffffff22; --border-f:#ffffff11;
+  --hover:#ffffff08; --overlay:#ffffff0a;
+  --bar-track:#ffffff18; --shadow:0 4px 24px #00000055;
+}
+[data-theme="dark"] {
+  --bg:#121212; --surface:#1E1E1E; --card:#2A2A2A;
+  --accent:#BB86FC; --accent2:#CF6679;
+  --text:#E1E1E1; --muted:#9E9E9E;
+  --green:#66BB6A; --yellow:#FDD835; --blue:#42A5F5;
+  --purple:#AB47BC; --teal:#26C6DA;
+  --border:#ffffff18; --border-f:#ffffff0e;
+  --hover:#ffffff0a; --overlay:#ffffff08;
+  --bar-track:#ffffff18; --shadow:0 4px 24px #00000066;
+}
+[data-theme="light"] {
+  --bg:#F4F6F9; --surface:#FFFFFF; --card:#FFFFFF;
+  --accent:#1565C0; --accent2:#C62828;
+  --text:#1A1A2E; --muted:#546E7A;
+  --green:#2E7D32; --yellow:#F57F17; --blue:#1565C0;
+  --purple:#6A1B9A; --teal:#00695C;
+  --border:#00000015; --border-f:#0000000D;
+  --hover:#00000006; --overlay:#00000008;
+  --bar-track:#00000015; --shadow:0 2px 16px #00000018;
+}
+[data-theme="bw"] {
+  --bg:#FFFFFF; --surface:#F0F0F0; --card:#E8E8E8;
+  --accent:#000000; --accent2:#333333;
+  --text:#000000; --muted:#444444;
+  --green:#000000; --yellow:#000000; --blue:#000000;
+  --purple:#000000; --teal:#000000;
+  --border:#00000022; --border-f:#00000011;
+  --hover:#00000008; --overlay:#0000000a;
+  --bar-track:#00000022; --shadow:0 2px 12px #00000022;
+}
+[data-theme="hc"] {
+  --bg:#000000; --surface:#0A0A0A; --card:#111111;
+  --accent:#FFFF00; --accent2:#FF4444;
+  --text:#FFFFFF; --muted:#CCCCCC;
+  --green:#00FF00; --yellow:#FFFF00; --blue:#00BFFF;
+  --purple:#FF00FF; --teal:#00FFCC;
+  --border:#FFFFFF44; --border-f:#FFFFFF22;
+  --hover:#FFFFFF15; --overlay:#FFFFFF10;
+  --bar-track:#FFFFFF22; --shadow:0 0 0 2px #FFFFFF44;
+}
+
+/* ─── RESET & BASE ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ─── NAV ──────────────────────────────────────────── */
+nav {
+  background: var(--surface);
+  padding: 12px 28px; position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 12px 20px; box-shadow: var(--shadow);
+  border-bottom: 2px solid var(--accent);
+  overflow: visible; width: 100%;
+}
+.nav-logo { flex: 0 0 100%; display: flex; align-items: center; gap: 10px; }
+.nav-logo-text { font-size: 1.25rem; font-weight: 700; color: var(--accent); letter-spacing: 1.5px; }
+.nav-logo-sub  { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.5px; margin-top: -2px; }
+.nav-controls  { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; flex: 0 0 100%; }
+.ctrl-label    { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+select.ctrl-select {
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 5px 10px; font-size: 0.82rem; font-family: var(--font);
+  cursor: pointer; outline: none; transition: border-color var(--transition);
+}
+select.ctrl-select:hover, select.ctrl-select:focus { border-color: var(--accent); }
+button.ctrl-btn {
+  background: var(--card); color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 5px 14px; font-size: 0.82rem; font-family: var(--font);
+  cursor: pointer; transition: all var(--transition); white-space: nowrap;
+}
+button.ctrl-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ─── LAYOUT ───────────────────────────────────────── */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+section { padding: 36px 0 16px; }
+section h2 {
+  font-size: 1.1rem; color: var(--accent);
+  border-left: 4px solid var(--accent); padding-left: 12px;
+  margin-bottom: 18px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+/* ─── METRIC CARDS ─────────────────────────────────── */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.metric-card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 26px 22px; border-top: 3px solid var(--accent);
+  box-shadow: var(--shadow); transition: transform 0.2s;
+  position: relative; overflow: hidden;
+}
+.metric-card::before {
+  content:''; position: absolute; top:0; right:0;
+  width:80px; height:80px; background: var(--accent);
+  opacity:.04; border-radius:50%; transform:translate(20px,-20px);
+}
+.metric-card:hover { transform: translateY(-2px); }
+.metric-card.blue  { border-top-color: var(--blue); }
+.metric-label { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; }
+.metric-value {
+  font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 700; color: var(--accent);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.5px; line-height: 1.1;
+}
+.metric-sub { font-size:.78rem; color:var(--muted); margin-top:6px; }
+
+/* ─── COUNTDOWN SEGMENTS ───────────────────────────── */
+.countdown-segments { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.seg {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--surface); border-radius: var(--radius-sm);
+  padding: 10px 14px; min-width: 60px; border: 1px solid var(--border);
+}
+.seg-val  { font-size: clamp(1.4rem,3vw,2rem); font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; line-height: 1; }
+.seg-lbl  { font-size:.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:3px; }
+.seg-colon{ font-size:1.6rem; color:var(--muted); font-weight:700; padding-bottom:12px; flex-shrink:0; }
+.seg-ms   { font-size:1rem; color:var(--teal); font-weight:700; font-variant-numeric:tabular-nums; }
+
+/* ─── PROGRESS BAR ─────────────────────────────────── */
+.progress-section {
+  background: var(--card); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow);
+  border-top: 3px solid var(--teal); margin-top: 20px;
+}
+.progress-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+.progress-title  { font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; }
+.progress-pct    { font-size:1.2rem; font-weight:700; color:var(--teal); font-variant-numeric:tabular-nums; }
+.progress-track  { height:18px; background:var(--bar-track); border-radius:var(--radius-pill); overflow:hidden; }
+.progress-fill   {
+  height:100%;
+  background: linear-gradient(90deg, var(--teal), var(--blue));
+  border-radius:var(--radius-pill); transition:width .3s ease;
+  position:relative; overflow:hidden;
+}
+.progress-fill::after {
+  content:''; position:absolute; top:0; left:-100%;
+  width:60%; height:100%;
+  background:linear-gradient(90deg,transparent,#ffffff22,transparent);
+  animation:shimmer 2s infinite;
+}
+@keyframes shimmer { from{left:-60%} to{left:150%} }
+.progress-dates { display:flex; justify-content:space-between; margin-top:8px; }
+.progress-date-label { font-size:.72rem; color:var(--muted); }
+
+/* ─── CONFIG PANEL ─────────────────────────────────── */
+.config-toggle {
+  display:flex; align-items:center; gap:8px; cursor:pointer;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:9px 16px;
+  color:var(--muted); font-size:.84rem;
+  transition:all var(--transition); font-family:var(--font);
+}
+.config-toggle:hover { color:var(--accent); border-color:var(--accent); }
+.config-arrow { transition:transform var(--transition); }
+.config-arrow.open { transform:rotate(90deg); }
+.config-panel {
+  background:var(--card); border-radius:var(--radius);
+  padding:22px; margin-top:12px;
+  border:1px solid var(--border); display:none; box-shadow:var(--shadow);
+}
+.config-panel.open { display:block; }
+.config-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px 22px; }
+.config-field { display:flex; flex-direction:column; gap:6px; }
+.config-field label { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.config-field input {
+  background:var(--surface); color:var(--text);
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:8px 12px; font-size:.88rem; font-family:var(--font);
+  outline:none; transition:border-color var(--transition);
+}
+.config-field input:focus { border-color:var(--accent); }
+.config-actions { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+.btn-primary {
+  background:var(--accent); color:#fff; border:none;
+  border-radius:var(--radius-sm); padding:9px 22px;
+  font-size:.88rem; font-family:var(--font); font-weight:600;
+  cursor:pointer; transition:opacity var(--transition);
+}
+.btn-primary:hover { opacity:.88; }
+.btn-secondary {
+  background:transparent; color:var(--muted);
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:9px 18px; font-size:.88rem; font-family:var(--font);
+  cursor:pointer; transition:all var(--transition);
+}
+.btn-secondary:hover { color:var(--accent); border-color:var(--accent); }
+.note { background:var(--overlay); border-left:4px solid var(--yellow); border-radius:6px; padding:12px 16px; font-size:.83rem; color:var(--muted); margin-top:14px; }
+
+/* ─── STAT CHIPS ───────────────────────────────────── */
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px; margin-top:18px; }
+.stat-chip { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:13px 15px; display:flex; flex-direction:column; gap:4px; }
+.stat-chip-label { font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.stat-chip-value { font-size:.95rem; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; }
+
+/* ─── LIVE BADGE ───────────────────────────────────── */
+.live-badge { display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--green); border-radius:var(--radius-pill); padding:4px 12px; font-size:.72rem; color:var(--green); font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+.live-dot   { width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+
+/* ─── TICKER ────────────────────────────────────────── */
+.ticker-bar   { background:var(--surface); border-top:1px solid var(--border-f); border-bottom:1px solid var(--border-f); padding:6px 0; overflow:hidden; }
+.ticker-inner { display:flex; gap:48px; width:fit-content; animation:ticker-scroll 28s linear infinite; white-space:nowrap; }
+.ticker-item  { font-size:.78rem; color:var(--muted); display:flex; align-items:center; gap:6px; }
+.ticker-item span { color:var(--accent); font-weight:600; }
+@keyframes ticker-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+
+/* ─── FOOTER ────────────────────────────────────────── */
+footer { background:var(--surface); text-align:center; padding:22px; font-size:.78rem; color:var(--muted); border-top:1px solid var(--border-f); margin-top:48px; }
+</style>
+</head>
+<body data-theme="tomasc-dark">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <span style="font-size:1.6rem">📈</span>
+    <div>
+      <div class="nav-logo-text" data-i18n="appName">AVI</div>
+      <div class="nav-logo-sub"  data-i18n="appSub">Accrual Value Indicator</div>
+    </div>
+    <div style="margin-left:16px"><span class="live-badge"><span class="live-dot"></span><span data-i18n="live">LIVE</span></span></div>
+  </div>
+  <div class="nav-controls">
+    <div style="display:flex;align-items:center;gap:6px">
+      <span class="ctrl-label" data-i18n="language">Lang</span>
+      <select class="ctrl-select" id="langSelect" onchange="setLang(this.value)">
+        <option value="en">🇺🇸 English</option>
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="es">🇪🇸 Español</option>
+      </select>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <span class="ctrl-label" data-i18n="theme">Theme</span>
+      <select class="ctrl-select" id="themeSelect" onchange="setTheme(this.value)">
+        <option value="tomasc-dark">🔷 Tómasc Dark</option>
+        <option value="dark">🌑 Dark</option>
+        <option value="light">☀️ Light</option>
+        <option value="bw">⬜ B&amp;W</option>
+        <option value="hc">🔆 High Contrast</option>
+      </select>
+    </div>
+    <button class="ctrl-btn" onclick="toggleConfig()">⚙️ <span data-i18n="configure">Configure</span></button>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-bar"><div class="ticker-inner" id="tickerInner"></div></div>
+
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- CONFIG -->
+  <section>
+    <button class="config-toggle" onclick="toggleConfig()">
+      <span class="config-arrow" id="cfgArrow">▶</span>
+      <span data-i18n="periodSettings">Period &amp; Rate Settings</span>
+    </button>
+    <div class="config-panel" id="configPanel">
+      <div class="config-grid">
+        <div class="config-field">
+          <label data-i18n="cfgStartDate">Start Date &amp; Time</label>
+          <input type="datetime-local" id="cfgStart" step="1"/>
+        </div>
+        <div class="config-field">
+          <label data-i18n="cfgEndDate">End Date &amp; Time</label>
+          <input type="datetime-local" id="cfgEnd" step="1"/>
+        </div>
+        <div class="config-field">
+          <label data-i18n="cfgRate">Accrual Rate (per 100ms)</label>
+          <input type="number" id="cfgRate" step="any" min="0" placeholder="0.5479456019"/>
+        </div>
+        <div class="config-field">
+          <label data-i18n="cfgCurrency">Currency Code</label>
+          <input type="text" id="cfgCurrency" maxlength="5" placeholder="VND"/>
+        </div>
+        <div class="config-field">
+          <label data-i18n="cfgLocale">Number Locale</label>
+          <input type="text" id="cfgLocale" placeholder="de-DE"/>
+        </div>
+      </div>
+      <div class="config-actions">
+        <button class="btn-primary"   onclick="applyConfig()"  data-i18n="apply">Apply</button>
+        <button class="btn-secondary" onclick="resetConfig()"  data-i18n="reset">Reset Defaults</button>
+      </div>
+      <div class="note">💡 <span data-i18n="cfgNote">Changes take effect immediately. The accrual value is recalculated from the configured start date.</span></div>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section>
+    <h2 data-i18n="sectionAccrual">💰 Accrued Amount</h2>
+    <div class="metrics-grid">
+
+      <div class="metric-card">
+        <div class="metric-label">💰 <span data-i18n="totalAccrued">Total Accrued</span></div>
+        <div class="metric-value" id="amountDisplay">0</div>
+        <div class="metric-sub"   id="amountRate">—</div>
+      </div>
+
+      <div class="metric-card blue">
+        <div class="metric-label">⏳ <span data-i18n="timeRemaining">Time Remaining</span></div>
+        <div class="countdown-segments">
+          <div class="seg"><span class="seg-val" id="cntDays">00</span><span class="seg-lbl" data-i18n="days">Days</span></div>
+          <span class="seg-colon">:</span>
+          <div class="seg"><span class="seg-val" id="cntHours">00</span><span class="seg-lbl" data-i18n="hours">Hrs</span></div>
+          <span class="seg-colon">:</span>
+          <div class="seg"><span class="seg-val" id="cntMins">00</span><span class="seg-lbl" data-i18n="minutes">Min</span></div>
+          <span class="seg-colon">:</span>
+          <div class="seg"><span class="seg-val" id="cntSecs">00</span><span class="seg-lbl" data-i18n="seconds">Sec</span></div>
+          <span class="seg-colon" style="font-size:1rem;padding-bottom:14px">.</span>
+          <div class="seg"><span class="seg-val seg-ms" id="cntMs">0</span><span class="seg-lbl" data-i18n="ms">ms</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-title" data-i18n="periodProgress">Period Progress</span>
+        <span class="progress-pct" id="progressPct">0.00%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-dates">
+        <span class="progress-date-label" id="progressStart">—</span>
+        <span class="progress-date-label" id="progressEnd">—</span>
+      </div>
+    </div>
+
+    <!-- STAT CHIPS -->
+    <div class="stats-row">
+      <div class="stat-chip"><span class="stat-chip-label" data-i18n="ratePerSec">Rate / second</span><span class="stat-chip-value" id="statRateSec">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label" data-i18n="ratePerMin">Rate / minute</span><span class="stat-chip-value" id="statRateMin">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label" data-i18n="ratePerHour">Rate / hour</span><span class="stat-chip-value" id="statRateHour">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label" data-i18n="ratePerDay">Rate / day</span><span class="stat-chip-value" id="statRateDay">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label" data-i18n="totalPeriod">Total at Period End</span><span class="stat-chip-value" id="statTotal">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label" data-i18n="elapsed">Elapsed</span><span class="stat-chip-value" id="statElapsed">—</span></div>
+    </div>
+  </section>
+
+
+</div>
+
+<footer><p>AVI — Accrual Value Indicator &nbsp;|&nbsp; by Tómasc &nbsp;|&nbsp; <span data-i18n="confidential">Confidential</span></p></footer>
+
+<script>
+'use strict';
+
+/* ─── i18n ──────────────────────────────────────────── */
+const I18N = {
+  en:{appName:'AVI',appSub:'Accrual Value Indicator',live:'LIVE',language:'Lang',theme:'Theme',configure:'Configure',heroTitle:'Accrual Value Indicator',heroDesc:'Real-time financial accrual tracker with countdown to period end',periodSettings:'Period & Rate Settings',cfgStartDate:'Start Date & Time',cfgEndDate:'End Date & Time',cfgRate:'Accrual Rate (per 100ms)',cfgCurrency:'Currency Code',cfgLocale:'Number Locale',cfgNote:'Changes take effect immediately. The accrual value is recalculated from the configured start date.',apply:'Apply',reset:'Reset Defaults',sectionAccrual:'💰 Accrued Amount',totalAccrued:'Total Accrued',timeRemaining:'Time Remaining',days:'Days',hours:'Hrs',minutes:'Min',seconds:'Sec',ms:'ms',periodProgress:'Period Progress',ratePerSec:'Rate / second',ratePerMin:'Rate / minute',ratePerHour:'Rate / hour',ratePerDay:'Rate / day',totalPeriod:'Total at Period End',elapsed:'Elapsed',confidential:'Confidential',rateLabel:'Rate',periodEndLabel:'Period ends'},
+  vi:{appName:'AVI',appSub:'Chỉ Số Tích Lũy',live:'TRỰC TIẾP',language:'Ngôn ngữ',theme:'Giao diện',configure:'Cấu hình',heroTitle:'Chỉ Số Tích Lũy Giá Trị',heroDesc:'Theo dõi tích lũy tài chính theo thời gian thực với đếm ngược đến cuối kỳ',periodSettings:'Cài Đặt Kỳ Hạn & Tỷ Lệ',cfgStartDate:'Ngày & Giờ Bắt Đầu',cfgEndDate:'Ngày & Giờ Kết Thúc',cfgRate:'Tỷ Lệ Tích Lũy (mỗi 100ms)',cfgCurrency:'Mã Tiền Tệ',cfgLocale:'Định Dạng Số',cfgNote:'Thay đổi có hiệu lực ngay. Giá trị được tính lại từ ngày bắt đầu.',apply:'Áp Dụng',reset:'Đặt Lại Mặc Định',sectionAccrual:'💰 Giá Trị Tích Lũy',totalAccrued:'Tổng Tích Lũy',timeRemaining:'Thời Gian Còn Lại',days:'Ngày',hours:'Giờ',minutes:'Phút',seconds:'Giây',ms:'ms',periodProgress:'Tiến Độ Kỳ Hạn',ratePerSec:'Tỷ lệ / giây',ratePerMin:'Tỷ lệ / phút',ratePerHour:'Tỷ lệ / giờ',ratePerDay:'Tỷ lệ / ngày',totalPeriod:'Tổng Cuối Kỳ',elapsed:'Đã Trôi Qua',confidential:'Bảo Mật',rateLabel:'Tỷ lệ',periodEndLabel:'Kỳ hạn kết thúc'},
+  zh:{appName:'AVI',appSub:'累计价值指标',live:'实时',language:'语言',theme:'主题',configure:'配置',heroTitle:'累计价值指标',heroDesc:'实时财务累计跟踪器，含周期结束倒计时',periodSettings:'周期与费率设置',cfgStartDate:'开始日期和时间',cfgEndDate:'结束日期和时间',cfgRate:'累计率（每100ms）',cfgCurrency:'���币代码',cfgLocale:'数字格式',cfgNote:'更改立即生效。累计值从配置的开始日期重新计算。',apply:'应用',reset:'恢复默认',sectionAccrual:'💰 累计金额',totalAccrued:'累计总额',timeRemaining:'剩余时间',days:'天',hours:'时',minutes:'分',seconds:'秒',ms:'毫秒',periodProgress:'周期进度',ratePerSec:'费率/秒',ratePerMin:'费率/分钟',ratePerHour:'费率/小时',ratePerDay:'费率/天',totalPeriod:'周期结束总额',elapsed:'已用时间',confidential:'机密',rateLabel:'费率',periodEndLabel:'周期结束'},
+  ja:{appName:'AVI',appSub:'累積価値指標',live:'ライブ',language:'言語',theme:'テーマ',configure:'設定',heroTitle:'累積価値指標',heroDesc:'期末へのカウントダウン付きリアルタイム財務累積トラッカー',periodSettings:'期間・レート設定',cfgStartDate:'開始日時',cfgEndDate:'終了日時',cfgRate:'累積レート（100ms毎）',cfgCurrency:'通貨コード',cfgLocale:'数値ロケール',cfgNote:'変更はすぐに反映されます。設定した開始日から累積値が再計算されます。',apply:'適用',reset:'デフォルトに戻す',sectionAccrual:'💰 累積金額',totalAccrued:'累積合計',timeRemaining:'残り時間',days:'日',hours:'時',minutes:'分',seconds:'秒',ms:'ミリ秒',periodProgress:'期間進捗',ratePerSec:'レート/秒',ratePerMin:'レート/分',ratePerHour:'レート/時',ratePerDay:'レート/日',totalPeriod:'期末合計',elapsed:'経過時間',confidential:'機密',rateLabel:'レート',periodEndLabel:'期間終了'},
+  ko:{appName:'AVI',appSub:'누적 가치 지표',live:'실시간',language:'언어',theme:'테마',configure:'설정',heroTitle:'누적 가치 지표',heroDesc:'기간 종료 카운트다운이 있는 실시간 재무 누적 추적기',periodSettings:'기간 및 비율 설정',cfgStartDate:'시작 날짜 및 시간',cfgEndDate:'종료 날짜 및 시간',cfgRate:'누적 비율 (100ms당)',cfgCurrency:'통화 코드',cfgLocale:'숫자 로케일',cfgNote:'변경사항이 즉시 적용됩니다. 설정된 시작 날짜부터 누적값이 재계산됩니다.',apply:'적용',reset:'기본값 재설정',sectionAccrual:'💰 누적 금액',totalAccrued:'총 누적액',timeRemaining:'남은 시간',days:'일',hours:'시',minutes:'분',seconds:'초',ms:'밀리초',periodProgress:'기간 진행률',ratePerSec:'비율/초',ratePerMin:'비율/분',ratePerHour:'비율/시간',ratePerDay:'비율/일',totalPeriod:'기간 종료 합계',elapsed:'경과 시간',confidential:'기밀',rateLabel:'비율',periodEndLabel:'기간 종료'},
+  fr:{appName:'AVI',appSub:'Indicateur de Valeur Cumulée',live:'EN DIRECT',language:'Langue',theme:'Thème',configure:'Configurer',heroTitle:'Indicateur de Valeur Cumulée',heroDesc:"Suivi financier en temps réel avec compte à rebours jusqu'à la fin de période",periodSettings:'Paramètres de Période & Taux',cfgStartDate:'Date & Heure de Début',cfgEndDate:'Date & Heure de Fin',cfgRate:"Taux d'accumulation (par 100ms)",cfgCurrency:'Code Devise',cfgLocale:'Paramètres régionaux',cfgNote:'Les modifications prennent effet immédiatement. La valeur est recalculée depuis la date de début configurée.',apply:'Appliquer',reset:'Réinitialiser',sectionAccrual:'💰 Montant Cumulé',totalAccrued:'Total Cumulé',timeRemaining:'Temps Restant',days:'Jours',hours:'Hres',minutes:'Min',seconds:'Sec',ms:'ms',periodProgress:'Progression de la Période',ratePerSec:'Taux / sec',ratePerMin:'Taux / min',ratePerHour:'Taux / heure',ratePerDay:'Taux / jour',totalPeriod:'Total en Fin de Période',elapsed:'Écoulé',confidential:'Confidentiel',rateLabel:'Taux',periodEndLabel:'Fin de période'},
+  de:{appName:'AVI',appSub:'Aufgelaufener Wertindikator',live:'LIVE',language:'Sprache',theme:'Design',configure:'Konfigurieren',heroTitle:'Aufgelaufener Wertindikator',heroDesc:'Echtzeit-Finanzverfolgung mit Countdown bis Periodenende',periodSettings:'Perioden- & Rateneinstellungen',cfgStartDate:'Startdatum & -uhrzeit',cfgEndDate:'Enddatum & -uhrzeit',cfgRate:'Aufzinsungsrate (pro 100ms)',cfgCurrency:'Währungscode',cfgLocale:'Zahlenformat',cfgNote:'Änderungen treten sofort in Kraft. Der Wert wird ab dem konfigurierten Startdatum neu berechnet.',apply:'Anwenden',reset:'Standard wiederherstellen',sectionAccrual:'💰 Aufgelaufener Betrag',totalAccrued:'Gesamtbetrag',timeRemaining:'Verbleibende Zeit',days:'Tage',hours:'Std',minutes:'Min',seconds:'Sek',ms:'ms',periodProgress:'Periodenfortschritt',ratePerSec:'Rate / Sek',ratePerMin:'Rate / Min',ratePerHour:'Rate / Std',ratePerDay:'Rate / Tag',totalPeriod:'Gesamt am Periodenende',elapsed:'Vergangen',confidential:'Vertraulich',rateLabel:'Rate',periodEndLabel:'Periodenende'},
+  it:{appName:'AVI',appSub:'Indicatore di Valore Maturato',live:'IN DIRETTA',language:'Lingua',theme:'Tema',configure:'Configura',heroTitle:'Indicatore di Valore Maturato',heroDesc:'Tracciatore finanziario in tempo reale con conto alla rovescia fino alla fine del periodo',periodSettings:'Impostazioni Periodo & Tasso',cfgStartDate:'Data & Ora di Inizio',cfgEndDate:'Data & Ora di Fine',cfgRate:'Tasso di maturazione (per 100ms)',cfgCurrency:'Codice Valuta',cfgLocale:'Formato Numero',cfgNote:'Le modifiche hanno effetto immediato. Il valore viene ricalcolato dalla data di inizio configurata.',apply:'Applica',reset:'Ripristina predefiniti',sectionAccrual:'💰 Importo Maturato',totalAccrued:'Totale Maturato',timeRemaining:'Tempo Rimanente',days:'Giorni',hours:'Ore',minutes:'Min',seconds:'Sec',ms:'ms',periodProgress:'Avanzamento Periodo',ratePerSec:'Tasso / sec',ratePerMin:'Tasso / min',ratePerHour:'Tasso / ora',ratePerDay:'Tasso / giorno',totalPeriod:'Totale a Fine Periodo',elapsed:'Trascorso',confidential:'Riservato',rateLabel:'Tasso',periodEndLabel:'Fine periodo'},
+  es:{appName:'AVI',appSub:'Indicador de Valor Acumulado',live:'EN VIVO',language:'Idioma',theme:'Tema',configure:'Configurar',heroTitle:'Indicador de Valor Acumulado',heroDesc:'Rastreador financiero en tiempo real con cuenta regresiva hasta el final del período',periodSettings:'Configuración de Período y Tasa',cfgStartDate:'Fecha y Hora de Inicio',cfgEndDate:'Fecha y Hora de Fin',cfgRate:'Tasa de acumulación (por 100ms)',cfgCurrency:'Código de Moneda',cfgLocale:'Configuración regional',cfgNote:'Los cambios surten efecto inmediatamente. El valor se recalcula desde la fecha de inicio configurada.',apply:'Aplicar',reset:'Restablecer valores predeterminados',sectionAccrual:'💰 Monto Acumulado',totalAccrued:'Total Acumulado',timeRemaining:'Tiempo Restante',days:'Días',hours:'Hrs',minutes:'Min',seconds:'Seg',ms:'ms',periodProgress:'Progreso del Período',ratePerSec:'Tasa / seg',ratePerMin:'Tasa / min',ratePerHour:'Tasa / hora',ratePerDay:'Tasa / día',totalPeriod:'Total al Final del Período',elapsed:'Transcurrido',confidential:'Confidencial',rateLabel:'Tasa',periodEndLabel:'Fin del período'},
+};
+
+
+/* ─── DEFAULTS ──────────────────────────────────────── */
+const DEFAULTS = {
+  startDate:'2026-06-16T00:00:00',
+  endDate:'2026-12-16T00:00:00',
+  ratePerBlock:0.7007864045,
+  currency:'VND',
+  locale:'de-DE',
+};
+
+/* ─── STATE ─────────────────────────────────────────── */
+let cfg = {...DEFAULTS};
+let currentLang = 'en';
+
+/* ─── HELPERS ───────────────────────────────────────── */
+const pad2 = n => n.toString().padStart(2,'0');
+
+function fmtCurrency(val) {
+  try {
+    return val.toLocaleString(cfg.locale,{style:'currency',currency:cfg.currency,minimumFractionDigits:2,maximumFractionDigits:2});
+  } catch { return val.toFixed(2)+' '+cfg.currency; }
+}
+
+function fmtDate(dateStr) {
+  try { return new Date(dateStr).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }
+  catch { return dateStr; }
+}
+
+/* ─── TICKER ────────────────────────────────────────── */
+function buildTicker() {
+  const t = I18N[currentLang];
+  const items = [
+    t.rateLabel+'/s: '+fmtCurrency(cfg.ratePerBlock*10),
+    t.rateLabel+'/m: '+fmtCurrency(cfg.ratePerBlock*600),
+    t.rateLabel+'/h: '+fmtCurrency(cfg.ratePerBlock*36000),
+    t.rateLabel+'/d: '+fmtCurrency(cfg.ratePerBlock*864000),
+    t.periodEndLabel+': '+fmtDate(cfg.endDate),
+  ];
+  const html = items.map(s=>`<div class="ticker-item"><span>${s}</span></div>`).join('');
+  document.getElementById('tickerInner').innerHTML = html+html;
+}
+
+/* ─── i18n ──────────────────────────────────────────── */
+function setLang(lang) {
+  currentLang = lang;
+  const t = I18N[lang] || I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k] !== undefined) el.textContent = t[k];
+  });
+  buildTicker();
+}
+
+/* ─── THEME ─────────────────────────────────────────── */
+function setTheme(theme) {
+  document.body.setAttribute('data-theme', theme);
+  localStorage.setItem('avi-theme', theme);
+}
+
+/* ─── CONFIG ────────────────────────────────────────── */
+function toggleConfig() {
+  const panel = document.getElementById('configPanel');
+  const arrow = document.getElementById('cfgArrow');
+  const open  = panel.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+  if (open) populateConfigFields();
+}
+
+function populateConfigFields() {
+  document.getElementById('cfgStart').value    = cfg.startDate.slice(0,16);
+  document.getElementById('cfgEnd').value      = cfg.endDate.slice(0,16);
+  document.getElementById('cfgRate').value     = cfg.ratePerBlock;
+  document.getElementById('cfgCurrency').value = cfg.currency;
+  document.getElementById('cfgLocale').value   = cfg.locale;
+}
+
+function applyConfig() {
+  const start    = document.getElementById('cfgStart').value;
+  const end      = document.getElementById('cfgEnd').value;
+  const rate     = parseFloat(document.getElementById('cfgRate').value);
+  const currency = document.getElementById('cfgCurrency').value.trim().toUpperCase();
+  const locale   = document.getElementById('cfgLocale').value.trim();
+  if (!start || !end)           { alert('Please fill in start and end dates.'); return; }
+  if (isNaN(rate) || rate <= 0) { alert('Accrual rate must be a positive number.'); return; }
+  if (!currency)                { alert('Please enter a currency code.'); return; }
+  cfg = {startDate:start+':00', endDate:end+':00', ratePerBlock:rate, currency, locale:locale||'en-US'};
+  refreshStatics();
+}
+
+function resetConfig() {
+  cfg = {...DEFAULTS};
+  populateConfigFields();
+  refreshStatics();
+}
+
+/* ─── STATICS ───────────────────────────────────────── */
+function refreshStatics() {
+  const r = cfg.ratePerBlock;
+  document.getElementById('statRateSec').textContent  = fmtCurrency(r*10);
+  document.getElementById('statRateMin').textContent  = fmtCurrency(r*600);
+  document.getElementById('statRateHour').textContent = fmtCurrency(r*36000);
+  document.getElementById('statRateDay').textContent  = fmtCurrency(r*864000);
+  const totalMs = Math.abs(new Date(cfg.endDate) - new Date(cfg.startDate));
+  document.getElementById('statTotal').textContent    = fmtCurrency(r*(totalMs/100));
+  document.getElementById('progressStart').textContent = fmtDate(cfg.startDate);
+  document.getElementById('progressEnd').textContent   = fmtDate(cfg.endDate);
+  buildTicker();
+}
+
+/* ─── LIVE TICK ─────────────────────────────────────── */
+function tick() {
+  const now       = Date.now();
+  const startTs   = new Date(cfg.startDate).getTime();
+  const endTs     = new Date(cfg.endDate).getTime();
+  const elapsedMs = Math.max(0, now - startTs);
+
+  // Amount
+  document.getElementById('amountDisplay').textContent = fmtCurrency(cfg.ratePerBlock*(elapsedMs/100));
+
+  // Elapsed stat
+  const elD = Math.floor(elapsedMs/86400000);
+  const elH = Math.floor((elapsedMs%86400000)/3600000);
+  document.getElementById('statElapsed').textContent = elD+'d '+pad2(elH)+'h';
+
+  // Countdown
+  const rem   = Math.max(0, endTs - now);
+  document.getElementById('cntDays').textContent  = Math.floor(rem/86400000);
+  document.getElementById('cntHours').textContent = pad2(Math.floor((rem%86400000)/3600000));
+  document.getElementById('cntMins').textContent  = pad2(Math.floor((rem%3600000)/60000));
+  document.getElementById('cntSecs').textContent  = pad2(Math.floor((rem%60000)/1000));
+  document.getElementById('cntMs').textContent    = Math.floor((rem%1000)/100);
+
+  // Progress
+  const total = Math.max(1, endTs - startTs);
+  const pct   = Math.min(100, Math.max(0, (elapsedMs/total)*100));
+  document.getElementById('progressFill').style.width = pct.toFixed(4)+'%';
+  document.getElementById('progressPct').textContent  = pct.toFixed(2)+'%';
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+(function realInit() {
+  const savedTheme = localStorage.getItem('avi-theme') || 'tomasc-dark';
+  document.body.setAttribute('data-theme', savedTheme);
+  document.getElementById('themeSelect').value = savedTheme;
+  refreshStatics();
+  setLang('en');
+  tick();
+  setInterval(tick, 100);
+})();
+</script>
+</body>
+</html>
